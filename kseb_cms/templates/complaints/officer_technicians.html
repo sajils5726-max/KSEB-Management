@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <h4 class="fw-bold mb-4"><i class="bi bi-people me-1"></i> Technicians in My Area</h4>
+  <div class="row g-4">
+    {% for t in technicians %}
+    <div class="col-md-4">
+      <div class="kseb-card p-4 text-center">
+        <div class="stat-icon mx-auto mb-2" style="width:56px;height:56px;"><i class="bi bi-person-gear fs-4"></i></div>
+        <h6 class="fw-bold mb-0">{{ t.get_full_name|default:t.username }}</h6>
+        <p class="text-muted small mb-2">{{ t.phone_number|default:"No phone" }}</p>
+        <span class="badge {% if t.is_available %}bg-success{% else %}bg-secondary{% endif %}">{% if t.is_available %}Available{% else %}Busy{% endif %}</span>
+        <span class="badge bg-primary ms-1">{{ t.active_jobs }} Active Job{{ t.active_jobs|pluralize }}</span>
+      </div>
+    </div>
+    {% empty %}
+    <p class="text-muted text-center py-4">No technicians found for your area.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

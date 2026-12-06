@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="badge bg-warning text-dark mb-3 px-3 py-2"><i class="bi bi-shield-check me-1"></i>Official Digital Grievance Platform</span>
+        <h1 class="display-4 mb-3">Power cut? Filed in <span style="color: var(--volt-400);">2 minutes.</span> Fixed on record.</h1>
+        <p class="lead mb-4">File outage, billing and meter complaints, track every step from section office to field crew, and escalate to CGRF in one click.</p>
+        <div class="d-flex flex-wrap gap-3">
+          {% if user.is_authenticated %}
+            <a href="{% url 'complaints:submit' %}" class="btn btn-kseb-accent btn-lg"><i class="bi bi-file-earmark-plus me-1"></i> File a Complaint</a>
+          {% else %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-kseb-accent btn-lg"><i class="bi bi-person-plus me-1"></i> Register as Citizen</a>
+          {% endif %}
+          <a href="{% url 'complaints:track' %}" class="btn btn-kseb-outline btn-lg"><i class="bi bi-search me-1"></i> Track Complaint</a>
+        </div>
+        <div class="mt-4 d-flex flex-wrap gap-4" style="font-size:0.85rem; color:rgba(255,255,255,0.6);">
+          <span><i class="bi bi-shield-check me-1" style="color:#3ed598;"></i>No login needed to track</span>
+          <span><i class="bi bi-telephone-fill me-1" style="color: var(--volt-400);"></i>Toll-free helpline 1912</span>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="rounded-4 overflow-hidden position-relative shadow-lg" style="border:1px solid rgba(255,255,255,0.15);">
+          <img src="{% static 'images/lineman.jpg' %}" alt="KSEB field crew at work" class="w-100" style="height:380px;object-fit:cover;">
+          <div class="position-absolute top-0 start-0 m-3 px-3 py-2 rounded-pill" style="background:rgba(0,0,0,0.5); font-size:0.75rem; font-weight:700;">
+            <span class="d-inline-block rounded-circle me-1" style="width:8px;height:8px;background:#ff4d4d;"></span> FIELD CREWS ACTIVE ACROSS KERALA
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background: var(--pine-950); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05);">
+  <div class="container">
+    <div class="row">
+      <div class="col-6 col-md-3 py-4" style="border-right: 1px solid rgba(255,255,255,0.05);">
+        <h2 class="fw-bold mb-1" style="color: var(--volt-400);">32L+</h2>
+        <p class="mb-0" style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">consumers served</p>
+      </div>
+      <div class="col-6 col-md-3 py-4" style="border-right: 1px solid rgba(255,255,255,0.05);">
+        <h2 class="fw-bold mb-1" style="color: var(--volt-400);">800+</h2>
+        <p class="mb-0" style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">section offices</p>
+      </div>
+      <div class="col-6 col-md-3 py-4" style="border-right: 1px solid rgba(255,255,255,0.05);">
+        <h2 class="fw-bold mb-1" style="color: var(--volt-400);">94.2%</h2>
+        <p class="mb-0" style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">resolved within SLA</p>
+      </div>
+      <div class="col-6 col-md-3 py-4">
+        <h2 class="fw-bold mb-1" style="color: var(--volt-400);">3.4 hrs</h2>
+        <p class="mb-0" style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">average fix time</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<div class="container mt-5" id="categories">
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-4 mb-4">
+    <div style="max-width:560px;">
+      <p class="d-inline-flex align-items-center gap-2 mb-3 px-3 py-2 rounded-pill fw-bold" style="font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--pine-700); background:var(--pine-50);">&#9889; What went wrong?</p>
+      <h2 class="section-title mb-2" style="font-size:2rem;">Pick your issue. We route it instantly.</h2>
+      <p class="text-muted mb-0">Every category is handled by the right KSEB desk the moment you submit it.</p>
+    </div>
+    <div class="d-flex align-items-center gap-3 rounded-4 px-4 py-3" style="background:var(--pine-950); color:#fff;">
+      <span class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width:44px;height:44px;background:rgba(255,77,77,0.2); color:#ff8080;"><i class="bi bi-cone-striped fs-5"></i></span>
+      <div>
+        <p class="fw-bold mb-0" style="font-size:.9rem;">Live wire down? Sparking?</p>
+        <a href="tel:1912" style="color: var(--volt-400); font-weight:700; font-size:.85rem;">Call 1912 first &mdash; then file here &rarr;</a>
+      </div>
+    </div>
+  </div>
+  <div class="row g-4">
+    {% for cat in categories %}
+    <div class="col-6 col-md-3">
+      <a href="{% url 'complaints:submit' %}" class="text-decoration-none">
+        <div class="category-tile">
+          <div class="cat-icon"><i class="bi {{ cat.icon }}"></i></div>
+          <h6 class="fw-bold mb-1 text-dark">{{ cat.name }}</h6>
+          <p class="small text-muted mb-0">{{ cat.description|default:"Report this issue to KSEB." }}</p>
+        </div>
+      </a>
+    </div>
+    {% empty %}
+    <p class="text-muted">No categories configured yet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<section class="mt-5 py-5" id="features" style="background: var(--pine-950); color:#fff;">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width:560px;">
+      <p class="d-inline-flex px-3 py-2 rounded-pill fw-bold mb-3" style="font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; background:rgba(255,255,255,0.08); color:var(--volt-400);">How it works</p>
+      <h2 class="section-title text-white" style="font-size:2rem;">From blackout to <span style="color:var(--volt-400);">back-on</span> in 4 steps</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-3 col-6">
+        <div class="p-4 rounded-4 h-100" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1);">
+          <div class="rounded-3 d-flex align-items-center justify-content-center mb-3" style="width:48px;height:48px; background:var(--volt-400); color:var(--pine-950);"><i class="bi bi-1-circle-fill fs-5"></i></div>
+          <h6 class="fw-bold">Register</h6>
+          <p class="small mb-0" style="color:rgba(255,255,255,0.6);">Sign up with your consumer details.</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="p-4 rounded-4 h-100" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1);">
+          <div class="rounded-3 d-flex align-items-center justify-content-center mb-3" style="width:48px;height:48px; background:var(--volt-400); color:var(--pine-950);"><i class="bi bi-2-circle-fill fs-5"></i></div>
+          <h6 class="fw-bold">Submit</h6>
+          <p class="small mb-0" style="color:rgba(255,255,255,0.6);">Log your complaint with details &amp; photos.</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="p-4 rounded-4 h-100" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1);">
+          <div class="rounded-3 d-flex align-items-center justify-content-center mb-3" style="width:48px;height:48px; background:var(--volt-400); color:var(--pine-950);"><i class="bi bi-3-circle-fill fs-5"></i></div>
+          <h6 class="fw-bold">Track</h6>
+          <p class="small mb-0" style="color:rgba(255,255,255,0.6);">Follow status from Submitted to Resolved.</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="p-4 rounded-4 h-100" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1);">
+          <div class="rounded-3 d-flex align-items-center justify-content-center mb-3" style="width:48px;height:48px; background:var(--volt-400); color:var(--pine-950);"><i class="bi bi-4-circle-fill fs-5"></i></div>
+          <h6 class="fw-bold">Rate</h6>
+          <p class="small mb-0" style="color:rgba(255,255,255,0.6);">Share feedback once resolved.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container mt-5">
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="help-emergency-card h-100">
+        <span class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill mb-3" style="background:rgba(255,255,255,0.15); font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.1em;">Emergency</span>
+        <h3 class="fw-bold mb-2" style="font-size:1.7rem;">Sparking wire? Pole fallen? Act now.</h3>
+        <p class="mb-4" style="color:rgba(255,255,255,0.85);">Stay 8+ metres away. Don't touch, don't drive over. Call <strong>1912</strong> &mdash; then file a Safety Hazard ticket for the record.</p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="tel:1912" class="btn btn-light fw-bold"><i class="bi bi-telephone-fill me-1"></i> Call 1912 now</a>
+          <a href="{% if user.is_authenticated %}{% url 'complaints:submit' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="btn btn-outline-light fw-bold">File hazard report</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="help-register-card h-100">
+        <span class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill mb-3" style="background:var(--pine-50); color:var(--pine-800); font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.1em;"><i class="bi bi-shield-check"></i> Not registered yet?</span>
+        <h3 class="fw-bold mb-2" style="font-size:1.7rem;">One account. Every KSEB service.</h3>
+        <p class="text-muted mb-4">Saved consumer numbers, auto-filled forms and one-tap escalation to CGRF.</p>
+        <div class="row g-2 mb-4">
+          <div class="col-sm-6"><div class="helpline-pill"><span class="icon"><i class="bi bi-telephone-fill"></i></span><span><span class="d-block small text-muted fw-bold text-uppercase" style="font-size:.65rem;">Helpline</span><span class="fw-bold">1912</span></span></div></div>
+          <div class="col-sm-6"><div class="helpline-pill"><span class="icon"><i class="bi bi-envelope-fill"></i></span><span><span class="d-block small text-muted fw-bold text-uppercase" style="font-size:.65rem;">Email</span><span class="fw-bold">ksebcomplaints@kseb.in</span></span></div></div>
+        </div>
+        {% if user.is_authenticated %}
+          <a href="{% url 'complaints:submit' %}" class="btn btn-kseb-primary w-100">Start a complaint <i class="bi bi-arrow-right ms-1"></i></a>
+        {% else %}
+          <a href="{% url 'accounts:register' %}" class="btn btn-kseb-primary w-100">Get started now <i class="bi bi-arrow-right ms-1"></i></a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="py-5 mt-4" id="faq">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-4">
+        <p class="d-inline-flex px-3 py-2 rounded-pill fw-bold mb-3" style="font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; color:var(--pine-700); background:var(--pine-50);">Help centre &middot; FAQ</p>
+        <h2 class="section-title mb-3" style="font-size:1.9rem;">Answers before you even ask.</h2>
+        <p class="text-muted">Everything about filing, tracking, billing and escalation.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <button class="faq-filter-btn active" data-cat="All">All</button>
+          <button class="faq-filter-btn" data-cat="Filing">Filing</button>
+          <button class="faq-filter-btn" data-cat="Tracking">Tracking</button>
+          <button class="faq-filter-btn" data-cat="Billing">Billing</button>
+          <button class="faq-filter-btn" data-cat="Escalation">Escalation</button>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="faq-list">
+          <div class="faq-item open" data-cat="Filing">
+            <button class="faq-q"><span class="faq-q-icon"><i class="bi bi-question-lg"></i></span><span><span class="faq-cat">Filing</span><span class="faq-title">How do I file a complaint with KSEB?</span></span><span class="faq-toggle"><i class="bi bi-plus"></i></span></button>
+            <div class="faq-a">Register on this portal with your consumer number to get an instant Complaint ID, or call toll-free 1912 any time. For emergencies like fallen live wires, always call 1912 first, then file online for the record.</div>
+          </div>
+          <div class="faq-item" data-cat="Filing">
+            <button class="faq-q"><span class="faq-q-icon"><i class="bi bi-question-lg"></i></span><span><span class="faq-cat">Filing</span><span class="faq-title">What is my consumer number and where do I find it?</span></span><span class="faq-toggle"><i class="bi bi-plus"></i></span></button>
+            <div class="faq-a">Your consumer number (LC No.) is printed on the top-right of every KSEB bill. You need it to file, track and link SMS alerts to your complaints.</div>
+          </div>
+          <div class="faq-item" data-cat="Tracking">
+            <button class="faq-q"><span class="faq-q-icon"><i class="bi bi-question-lg"></i></span><span><span class="faq-cat">Tracking</span><span class="faq-title">How do I track my complaint status?</span></span><span class="faq-toggle"><i class="bi bi-plus"></i></span></button>
+            <div class="faq-a">Enter your Complaint ID in the tracker on the Track Complaint page. Stages are: Submitted &rarr; Under Review &rarr; Assigned &rarr; Technician on the way &rarr; In Progress &rarr; Resolved &rarr; Closed.</div>
+          </div>
+          <div class="faq-item" data-cat="Billing">
+            <button class="faq-q"><span class="faq-q-icon"><i class="bi bi-question-lg"></i></span><span><span class="faq-cat">Billing</span><span class="faq-title">My bill is suddenly very high. What can I do?</span></span><span class="faq-toggle"><i class="bi bi-plus"></i></span></button>
+            <div class="faq-a">File a Billing Issue complaint with a clear photo of your meter reading. KSEB will verify the reading and respond. Do not withhold the undisputed amount while the dispute runs.</div>
+          </div>
+          <div class="faq-item" data-cat="Escalation">
+            <button class="faq-q"><span class="faq-q-icon"><i class="bi bi-question-lg"></i></span><span><span class="faq-cat">Escalation</span><span class="faq-title">My complaint is not resolved. How do I escalate?</span></span><span class="faq-toggle"><i class="bi bi-plus"></i></span></button>
+            <div class="faq-a">Ladder: Section Office &rarr; Sub-Division &rarr; Division &rarr; Circle &rarr; CGRF &rarr; Electricity Ombudsman. Use your Complaint ID and correspondence history when escalating.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="py-4"></div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-list-check me-1"></i> My Complaints</h4>
+    <a href="{% url 'complaints:submit' %}" class="btn btn-kseb-accent"><i class="bi bi-plus-circle me-1"></i> New Complaint</a>
+  </div>
+
+  <div class="kseb-card p-3 mb-3">
+    <form method="get" class="d-flex gap-2 flex-wrap">
+      <select name="status" class="form-select" style="max-width:220px;" onchange="this.form.submit()">
+        <option value="">All Statuses</option>
+        {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  <div class="kseb-card p-0">
+    <div class="table-responsive">
+      <table class="table table-kseb align-middle mb-0">
+        <thead><tr><th>Complaint ID</th><th>Category</th><th>Date</th><th>Priority</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for c in page_obj %}
+          <tr>
+            <td class="fw-semibold">{{ c.complaint_id }}{% if c.is_emergency %} <span class="badge bg-danger">Emergency</span>{% endif %}</td>
+            <td>{{ c.category.name }}{% if c.sub_category %}<br><small class="text-muted">{{ c.sub_category.name }}</small>{% endif %}</td>
+            <td>{{ c.created_at|date:"d M Y" }}</td>
+            <td><span class="badge bg-{{ c.priority_badge_class }}">{{ c.get_priority_display }}</span></td>
+            <td><span class="badge bg-{{ c.status_badge_class }}">{{ c.get_status_display }}</span></td>
+            <td><a href="{% url 'complaints:detail' c.complaint_id %}" class="btn btn-sm btn-outline-primary">View</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No complaints found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <nav class="mt-4"><ul class="pagination justify-content-center">
+    {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>{% endif %}
+    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}
+  </ul></nav>
+  {% endif %}
+</div>
+{% endblock %}

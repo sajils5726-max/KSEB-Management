@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="kseb-form-card">
+        <h4 class="fw-bold mb-1"><i class="bi bi-plus-circle me-1"></i> Register a New Complaint</h4>
+        <p class="text-muted mb-4">Provide accurate details so we can resolve your issue quickly.</p>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label>{{ form.category.label }}</label>
+            {{ form.category }}
+            {% for error in form.category.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label>{{ form.sub_category.label }}</label>
+            {{ form.sub_category }}
+            {% for error in form.sub_category.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            <div class="form-text">{{ form.sub_category.help_text }}</div>
+          </div>
+          <div class="mb-3">
+            <label>{{ form.area.label }}</label>
+            {{ form.area }}
+            {% for error in form.area.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label>{{ form.description.label }}</label>
+            {{ form.description }}
+            {% for error in form.description.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label>{{ form.attachment.label }} <span class="text-muted fw-normal">(optional photo/document)</span></label>
+            {{ form.attachment }}
+          </div>
+          <div class="form-check border rounded p-3 mb-4">
+            {{ form.is_emergency }}
+            <label class="form-check-label ms-1" for="id_is_emergency">{{ form.is_emergency.label }}</label>
+          </div>
+          <button type="submit" class="btn btn-kseb-accent w-100 py-2"><i class="bi bi-send me-1"></i> Submit Complaint</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{ subcategory_map|json_script:"subcategory-map-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const subcategoryMap = JSON.parse(document.getElementById('subcategory-map-data').textContent);
+  const categorySelect = document.getElementById('id_category');
+  const subCategorySelect = document.getElementById('id_sub_category');
+  if (!categorySelect || !subCategorySelect) return;
+
+  const initialSubCategoryValue = "{{ form.sub_category.value|default_if_none:'' }}";
+
+  function populateSubCategories(selectedValue) {
+    const categoryId = categorySelect.value;
+    const options = subcategoryMap[categoryId] || [];
+    subCategorySelect.innerHTML = '';
+
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = options.length ? '-- Select Sub Category (optional) --' : '-- No sub-categories for this category --';
+    subCategorySelect.appendChild(placeholder);
+
+    options.forEach(function (opt) {
+      const el = document.createElement('option');
+      el.value = opt.id;
+      el.textContent = opt.name;
+      if (selectedValue && String(opt.id) === String(selectedValue)) {
+        el.selected = true;
+      }
+      subCategorySelect.appendChild(el);
+    });
+
+    subCategorySelect.disabled = options.length === 0;
+  }
+
+  categorySelect.addEventListener('change', function () {
+    populateSubCategories(null);
+  });
+
+  // On initial load (e.g. after a validation error), preserve category + sub-category selection
+  populateSubCategories(initialSubCategoryValue);
+});
+</script>
+{% endblock %}

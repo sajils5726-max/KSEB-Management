@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="kseb-card p-4 mb-4">
+        <div class="d-flex justify-content-between flex-wrap mb-2">
+          <div>
+            <h5 class="fw-bold mb-0">{{ complaint.complaint_id }}</h5>
+            <span class="text-muted small">Filed on {{ complaint.created_at|date:"d M Y, h:i A" }}</span>
+          </div>
+          <div class="text-end">
+            <span class="badge bg-{{ complaint.status_badge_class }} fs-6 mb-1">{{ complaint.get_status_display }}</span><br>
+            <span class="badge bg-{{ complaint.priority_badge_class }}">{{ complaint.get_priority_display }} Priority</span>
+            {% if complaint.is_emergency %}<span class="badge bg-danger">Emergency</span>{% endif %}
+          </div>
+        </div>
+        <hr>
+        <div class="row small mb-3">
+          <div class="col-md-4"><strong>Category</strong><br>{{ complaint.category.name }}{% if complaint.sub_category %} <span class="text-muted">/ {{ complaint.sub_category.name }}</span>{% endif %}</div>
+          <div class="col-md-4"><strong>Area</strong><br>{{ complaint.area }}</div>
+          <div class="col-md-4"><strong>Citizen</strong><br>{{ complaint.user.get_full_name|default:complaint.user.username }}</div>
+        </div>
+        <div class="row small mb-3">
+          <div class="col-md-4"><strong>Assigned Officer</strong><br>{{ complaint.assigned_officer|default:"Not yet assigned" }}</div>
+          <div class="col-md-4"><strong>Assigned Technician</strong><br>{{ complaint.assigned_technician|default:"Not yet assigned" }}</div>
+          <div class="col-md-4"><strong>Resolution Time</strong><br>{% if complaint.resolution_time_hours %}{{ complaint.resolution_time_hours }} hrs{% else %}-{% endif %}</div>
+        </div>
+        <p><strong>Description</strong><br>{{ complaint.description }}</p>
+        {% if complaint.attachment %}
+        <p><strong>Attachment:</strong> <a href="{{ complaint.attachment.url }}" target="_blank">View file</a></p>
+        {% endif %}
+        {% if complaint.resolution_remarks %}
+        <div class="alert alert-success"><strong>Resolution Remarks:</strong> {{ complaint.resolution_remarks }}</div>
+        {% endif %}
+        {% if complaint.completion_proof %}
+        <p><strong>Completion Proof:</strong> <a href="{{ complaint.completion_proof.url }}" target="_blank">View file</a></p>
+        {% endif %}
+
+        {% if user == complaint.user and complaint.status == 'submitted' or user == complaint.user and complaint.status == 'under_review' %}
+        <a href="{% url 'complaints:cancel' complaint.complaint_id %}" class="btn btn-outline-danger btn-sm" data-confirm="Cancel this complaint?">Cancel Complaint</a>
+        {% endif %}
+      </div>
+
+      {% if feedback_form %}
+      <div class="kseb-card p-4 mb-4">
+        <h6 class="fw-bold mb-3"><i class="bi bi-star me-1"></i> Rate Your Experience</h6>
+        <form method="post" action="{% url 'complaints:feedback' complaint.complaint_id %}">
+          {% csrf_token %}
+          <div class="mb-3"><label>{{ feedback_form.rating.label }}</label>{{ feedback_form.rating }}</div>
+          <div class="mb-3"><label>{{ feedback_form.comment.label }}</label>{{ feedback_form.comment }}</div>
+          <button type="submit" class="btn btn-kseb-accent">Submit Feedback</button>
+        </form>
+      </div>
+      {% elif complaint.has_feedback %}
+      <div class="kseb-card p-4 mb-4">
+        <h6 class="fw-bold mb-2">Your Feedback</h6>
+        <p class="mb-1">{{ complaint.feedback.rating }} / 5 &#9733;</p>
+        <p class="text-muted mb-0">{{ complaint.feedback.comment }}</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+      <div class="kseb-card p-4">
+        <h6 class="fw-bold mb-3">Status Timeline</h6>
+        <ul class="status-timeline">
+          {% for h in history %}
+          <li>
+            <span class="badge bg-{{ complaint.status_badge_class }} mb-1">{{ h.get_status_display }}</span>
+            <div class="small text-muted">{{ h.timestamp|date:"d M Y, h:i A" }}</div>
+            {% if h.remarks %}<div class="small">{{ h.remarks }}</div>{% endif %}
+            {% if h.changed_by %}<div class="small text-muted">by {{ h.changed_by.get_full_name|default:h.changed_by.username }}</div>{% endif %}
+          </li>
+          {% empty %}<p class="text-muted small">No history yet.</p>{% endfor %}
+        </ul>
+      </div>
+
+      {% if user.is_admin_role %}
+      <a href="{% url 'complaints:admin_assign_officer' complaint.complaint_id %}" class="btn btn-kseb-primary w-100 mt-3">Manage Assignment</a>
+      {% endif %}
+      {% if user.is_officer and complaint.assigned_officer == user %}
+      <a href="{% url 'complaints:officer_assign_technician' complaint.complaint_id %}" class="btn btn-kseb-primary w-100 mt-3">Assign Technician</a>
+      <a href="{% url 'complaints:officer_update_status' complaint.complaint_id %}" class="btn btn-outline-secondary w-100 mt-2">Update Status</a>
+      {% endif %}
+      {% if user.is_technician and complaint.assigned_technician == user %}
+      <a href="{% url 'complaints:technician_update' complaint.complaint_id %}" class="btn btn-kseb-primary w-100 mt-3">Update Job</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

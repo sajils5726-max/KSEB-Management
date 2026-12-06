@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container login-split py-5">
+  <div class="row kseb-card overflow-hidden g-0" style="min-height: 520px;">
+    <div class="col-md-5 login-panel-visual d-flex flex-column justify-content-center p-5">
+      <span class="rounded-4 d-inline-flex align-items-center justify-content-center mb-3" style="width:64px;height:64px;background:var(--volt-400);color:var(--pine-950);"><i class="bi bi-lightning-charge-fill fs-3"></i></span>
+      <h3 class="fw-bold text-white">Welcome Back</h3>
+      <p class="mb-0" style="color:rgba(255,255,255,0.7);">Login to register new complaints, track existing ones, or manage the platform depending on
+        your role &mdash; Citizen, Officer, Technician or Administrator.</p>
+    </div>
+    <div class="col-md-7 p-5">
+      <h4 class="fw-bold mb-4">Sign In to Your Account</h4>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="mb-3">
+            <label>{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <button type="submit" class="btn btn-kseb-primary w-100 py-2 mt-2"><i class="bi bi-box-arrow-in-right me-1"></i> Login</button>
+      </form>
+      <p class="text-center mt-4 small">Don't have an account? <a href="{% url 'accounts:register' %}">Register as Citizen</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

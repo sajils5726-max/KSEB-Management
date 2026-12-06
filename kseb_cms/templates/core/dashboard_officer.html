@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <h4 class="fw-bold mb-1"><i class="bi bi-person-badge me-1"></i> Officer Dashboard</h4>
+  <p class="text-muted mb-4">Complaints assigned to you in {{ user.area }}.</p>
+
+  {% if emergency > 0 %}
+  <div class="emergency-banner mb-4"><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ emergency }} emergency complaint(s) need urgent action.</div>
+  {% endif %}
+
+  <div class="row g-4 mb-4">
+    <div class="col-6 col-md-3"><div class="stat-card accent-blue"><div class="stat-icon mb-2"><i class="bi bi-card-checklist"></i></div><div class="stat-value">{{ total }}</div><div class="stat-label">Assigned to Me</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon mb-2"><i class="bi bi-person-x"></i></div><div class="stat-value">{{ unassigned_technician }}</div><div class="stat-label">Need Technician</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon mb-2"><i class="bi bi-tools"></i></div><div class="stat-value">{{ in_progress }}</div><div class="stat-label">In Progress</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card accent-green"><div class="stat-icon mb-2"><i class="bi bi-check-circle"></i></div><div class="stat-value">{{ resolved }}</div><div class="stat-label">Resolved</div></div></div>
+  </div>
+
+  <div class="kseb-card p-4">
+    <div class="d-flex justify-content-between mb-3">
+      <h6 class="fw-bold mb-0">Recent Complaints</h6>
+      <a href="{% url 'complaints:officer_complaints' %}" class="small">View all &rarr;</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-kseb align-middle mb-0">
+        <thead><tr><th>ID</th><th>Category</th><th>Status</th><th>Technician</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for c in recent_complaints %}
+          <tr>
+            <td><a href="{% url 'complaints:detail' c.complaint_id %}">{{ c.complaint_id }}</a>{% if c.is_emergency %} <span class="badge bg-danger">Emergency</span>{% endif %}</td>
+            <td>{{ c.category.name }}</td>
+            <td><span class="badge bg-{{ c.status_badge_class }}">{{ c.get_status_display }}</span></td>
+            <td>{{ c.assigned_technician|default:"Not assigned" }}</td>
+            <td>
+              {% if not c.assigned_technician %}
+              <a href="{% url 'complaints:officer_assign_technician' c.complaint_id %}" class="btn btn-sm btn-kseb-primary">Assign</a>
+              {% else %}
+              <a href="{% url 'complaints:officer_update_status' c.complaint_id %}" class="btn btn-sm btn-outline-secondary">Update</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No complaints assigned yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

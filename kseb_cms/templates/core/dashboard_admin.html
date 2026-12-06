@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <h4 class="fw-bold mb-1"><i class="bi bi-speedometer2 me-1"></i> Administrator Dashboard</h4>
+  <p class="text-muted mb-4">System-wide overview of complaints, requests, and performance.</p>
+
+  {% if emergency > 0 %}
+  <div class="emergency-banner mb-4"><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ emergency }} unresolved emergency complaint(s) require immediate attention. <a href="{% url 'complaints:admin_all' %}?emergency=1" class="text-white text-decoration-underline">Review now</a></div>
+  {% endif %}
+
+  <div class="row g-4 mb-4">
+    <div class="col-6 col-md-3"><div class="stat-card accent-blue"><div class="stat-icon mb-2"><i class="bi bi-card-checklist"></i></div><div class="stat-value">{{ total }}</div><div class="stat-label">Total Complaints</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon mb-2"><i class="bi bi-inbox"></i></div><div class="stat-value">{{ pending }}</div><div class="stat-label">Newly Submitted</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon mb-2"><i class="bi bi-tools"></i></div><div class="stat-value">{{ in_progress }}</div><div class="stat-label">In Progress</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card accent-green"><div class="stat-icon mb-2"><i class="bi bi-check-circle"></i></div><div class="stat-value">{{ resolved }}</div><div class="stat-label">Resolved</div></div></div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-6 col-md-3"><div class="stat-card accent-red"><div class="stat-icon mb-2"><i class="bi bi-exclamation-triangle"></i></div><div class="stat-value">{{ emergency }}</div><div class="stat-label">Active Emergencies</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon mb-2"><i class="bi bi-people"></i></div><div class="stat-value">{{ total_users }}</div><div class="stat-label">Registered Users</div></div></div>
+    <div class="col-6 col-md-6">
+      <a href="{% url 'complaints:admin_service_requests' %}" class="text-decoration-none">
+      <div class="stat-card"><div class="stat-icon mb-2"><i class="bi bi-file-earmark-text"></i></div><div class="stat-value">{{ pending_service_requests }}</div><div class="stat-label">Pending Service Requests</div></div>
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="kseb-card p-4">
+        <div class="d-flex justify-content-between mb-3">
+          <h6 class="fw-bold mb-0">Recent Complaints</h6>
+          <a href="{% url 'complaints:admin_all' %}" class="small">View all &rarr;</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-kseb align-middle mb-0">
+            <thead><tr><th>ID</th><th>Category</th><th>Citizen</th><th>Status</th><th>Priority</th></tr></thead>
+            <tbody>
+              {% for c in recent_complaints %}
+              <tr>
+                <td><a href="{% url 'complaints:detail' c.complaint_id %}">{{ c.complaint_id }}</a></td>
+                <td>{{ c.category.name }}</td>
+                <td>{{ c.user.get_full_name|default:c.user.username }}</td>
+                <td><span class="badge bg-{{ c.status_badge_class }}">{{ c.get_status_display }}</span></td>
+                <td><span class="badge bg-{{ c.priority_badge_class }}">{{ c.get_priority_display }}</span></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No complaints yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="kseb-card p-4">
+        <h6 class="fw-bold mb-3">Top Categories</h6>
+        {% for cat in category_stats %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <span><i class="bi {{ cat.icon }} me-2 text-primary"></i>{{ cat.name }}</span>
+          <span class="badge bg-secondary">{{ cat.total }}</span>
+        </div>
+        {% empty %}<p class="text-muted small mb-0">No data yet.</p>{% endfor %}
+        <a href="{% url 'core:analytics' %}" class="btn btn-kseb-primary w-100 mt-3"><i class="bi bi-graph-up me-1"></i>Full Analytics</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mt-1">
+    <div class="col-12">
+      <div class="kseb-card p-4">
+        <h6 class="fw-bold mb-3">Recent User Feedback</h6>
+        <div class="table-responsive">
+          <table class="table table-kseb align-middle mb-0">
+            <thead><tr><th>Complaint ID</th><th>Citizen</th><th>Rating</th><th>Comment</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for f in recent_feedbacks %}
+              <tr>
+                <td><a href="{% url 'complaints:detail' f.complaint.complaint_id %}">{{ f.complaint.complaint_id }}</a></td>
+                <td>{{ f.complaint.user.get_full_name|default:f.complaint.user.username }}</td>
+                <td>
+                  <span class="badge bg-warning text-dark"><i class="bi bi-star-fill me-1"></i>{{ f.rating }}/5</span>
+                </td>
+                <td class="text-muted">{{ f.comment|default:"No comment provided."|truncatechars:80 }}</td>
+                <td>{{ f.created_at|date:"d M Y" }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No feedback received yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

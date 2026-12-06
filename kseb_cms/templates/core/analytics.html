@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <h4 class="fw-bold mb-1"><i class="bi bi-graph-up me-1"></i> Analytics &amp; Reports</h4>
+  <p class="text-muted mb-4">System-wide performance insights.</p>
+
+  <div class="row g-4 mb-4">
+    <div class="col-6 col-md-3"><div class="stat-card accent-blue"><div class="stat-value">{{ total_complaints }}</div><div class="stat-label">Total Complaints</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-value">{{ avg_resolution_time }}h</div><div class="stat-label">Avg. Resolution Time</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-value">{{ avg_rating }}/5</div><div class="stat-label">Avg. Feedback Rating</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card accent-green"><div class="stat-value">{{ total_feedback }}</div><div class="stat-label">Feedback Received</div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="kseb-card p-4">
+        <h6 class="fw-bold mb-3">Complaints by Status</h6>
+        <canvas id="statusChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="kseb-card p-4">
+        <h6 class="fw-bold mb-3">Complaints by Category</h6>
+        <canvas id="categoryChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="kseb-card p-4">
+        <h6 class="fw-bold mb-3">Monthly Trend (Last 6 Months)</h6>
+        <canvas id="monthlyChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="kseb-card p-4">
+        <h6 class="fw-bold mb-3">Top Areas by Complaint Volume</h6>
+        <canvas id="areaChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+const navy = '#07271e', blue = '#4da3ff', amber = '#ffc400', green = '#1d7d58', red = '#ff4d4d';
+const palette = [green, amber, blue, red, '#85928c', navy, '#166648', '#0b3d2e'];
+
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: [{% for s in status_data %}'{{ s.status }}',{% endfor %}],
+    datasets: [{ data: [{% for s in status_data %}{{ s.count }},{% endfor %}], backgroundColor: palette }]
+  },
+  options: { plugins: { legend: { position: 'bottom' } } }
+});
+
+new Chart(document.getElementById('categoryChart'), {
+  type: 'bar',
+  data: {
+    labels: [{% for c in category_data %}'{{ c.name }}',{% endfor %}],
+    datasets: [{ label: 'Complaints', data: [{% for c in category_data %}{{ c.count }},{% endfor %}], backgroundColor: blue }]
+  },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'line',
+  data: {
+    labels: [{% for m in monthly_data %}'{{ m.month }}',{% endfor %}],
+    datasets: [{ label: 'Complaints', data: [{% for m in monthly_data %}{{ m.count }},{% endfor %}],
+      borderColor: amber, backgroundColor: 'rgba(255,183,3,0.2)', fill: true, tension: 0.3 }]
+  },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+
+new Chart(document.getElementById('areaChart'), {
+  type: 'bar',
+  data: {
+    labels: [{% for a in area_data %}'{{ a.name }}',{% endfor %}],
+    datasets: [{ label: 'Complaints', data: [{% for a in area_data %}{{ a.count }},{% endfor %}], backgroundColor: green }]
+  },
+  options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}
